@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Lab 4 Notes</string>
+    <string name="notes_channel_id" translatable="false">notes</string>
+    <string name="notes_channel_name">New notes</string>
+</resources>

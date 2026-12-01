@@ -1,0 +1,15 @@
+{
+  "name": "lab4-notification-sender",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node local-sender.js",
+    "test": "node --test local-sender.test.cjs"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.1"
+  },
+  "engines": {
+    "node": ">=22.11.0"
+  }
+}
