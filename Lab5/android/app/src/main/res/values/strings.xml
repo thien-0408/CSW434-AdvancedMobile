@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Taking-Note</string>
+    <string name="notes_channel_id" translatable="false">notes</string>
+    <string name="notes_channel_name">Notes and reminders</string>
+</resources>

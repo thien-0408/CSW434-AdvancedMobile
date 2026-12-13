@@ -1,0 +1,45 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validReminder(data) {
+      return (data.reminderStatus == 'none' && data.reminderTime == null)
+        || (data.reminderStatus == 'scheduled' && data.reminderTime is timestamp
+          && data.reminderTime > request.time);
+    }
+
+    match /notes/{noteId} {
+      allow read, delete: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly([
+          'userId', 'text', 'createdAt', 'reminderTime', 'reminderStatus'
+        ])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 4000
+        && request.resource.data.createdAt == request.time
+        && validReminder(request.resource.data);
+      allow update: if isOwner(resource.data.userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'reminderTime', 'reminderStatus', 'reminderClaim'
+        ])
+        && !('reminderClaim' in request.resource.data)
+        && (validReminder(request.resource.data)
+          || (request.resource.data.reminderStatus == 'dismissed'
+            && resource.data.reminderStatus in ['scheduled', 'sent', 'missed']
+            && request.resource.data.reminderTime == resource.data.reminderTime
+            && resource.data.reminderTime <= request.time));
+    }
+
+    match /users/{userId}/devices/{token} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['updatedAt'])
+        && request.resource.data.updatedAt == request.time;
+    }
+  }
+}
