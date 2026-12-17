@@ -5,11 +5,12 @@
 ## Cấu hình Firebase
 
 1. Trong Firebase Console, đăng ký ứng dụng Android với package **com.lab5** và tạo Cloud Firestore ở chế độ Native. Bật **Email/Password** và **Google** trong Authentication. Chọn email hỗ trợ khi bật Google.
-2. Từ thư mục Lab5, chạy các lệnh sau để lấy SHA-1 của bản debug.
+2. Từ thư mục Lab5, chạy các lệnh sau để lấy SHA-1 của bản debug. Gradle dùng debug keystore riêng của máy tại `~/.android/debug.keystore`, được tạo ở lần build đầu tiên nếu chưa có.
 
    ```powershell
    npm.cmd ci
    npm.cmd --prefix functions ci
+   .\android\gradlew.bat -p android :app:validateSigningDebug
    .\android\gradlew.bat -p android :app:signingReport
    ```
 
